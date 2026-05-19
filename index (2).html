@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The AI in Finance Boardroom Challenge | CFTE</title>
+    <style>
+        /* --- BRAND CONFIGURATION & SYSTEM FONTS --- */
+        :root {
+            --cfte-red: #B71524;
+            --cfte-black: #1D1D1B;
+            --cfte-grey: #4D4D4D;
+            --cfte-white: #FFFFFF;
+            --cfte-creamy: #F7F0F0;
+            --cfte-border: #E5DCDD;
+            --font-stack: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-stack);
+            background-color: var(--cfte-creamy);
+            color: var(--cfte-black);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* --- LAYOUT CONTAINERS --- */
+        .app-container {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .cfte-logo-text {
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--cfte-red);
+            margin-bottom: 8px;
+        }
+
+        .card {
+            background-color: var(--cfte-white);
+            border-radius: 8px;
+            padding: 40px;
+            box-shadow: 0 4px 12px rgba(29, 29, 27, 0.04);
+            border: 1px solid var(--cfte-border);
+        }
+
+        /* --- SCREEN VISIBILITY MANAGEMENT --- */
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        /* --- TYPOGRAPHY --- */
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: var(--cfte-black);
+            line-height: 1.25;
+            margin-bottom: 12px;
+        }
+
+        h2 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--cfte-black);
+            margin-bottom: 16px;
+        }
+
+        h3 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--cfte-black);
+            margin-bottom: 12px;
+        }
+
+        .subtitle {
+            font-size: 1.25rem;
+            color: var(--cfte-grey);
+            font-weight: 400;
+            margin-bottom: 24px;
+        }
+
+        p, ul {
+            color: var(--cfte-grey);
+            margin-bottom: 20px;
+            font-size: 1.05rem;
+        }
+
+        /* --- BUTTONS & INTERACTIVE ELEMENTS --- */
+        .btn-group {
+            display: flex;
+            gap: 16px;
+            margin-top: 24px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px 28px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s ease-in-out;
+            font-family: var(--font-stack);
+            border: 2px solid transparent;
+        }
+
+        .btn-primary {
+            background-color: var(--cfte-red);
+            color: var(--cfte-white);
+        }
+
+        .btn-primary:hover {
+            background-color: #94111B;
+            box-shadow: 0 4px 8px rgba(183, 21, 36, 0.2);
+        }
+
+        .btn-secondary {
+            background-color: var(--cfte-white);
+            border-color: var(--cfte-red);
+            color: var(--cfte-red);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--cfte-creamy);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .btn-tertiary {
+            background-color: transparent;
+            border-color: var(--cfte-border);
+            color: var(--cfte-grey);
+        }
+
+        .btn-tertiary:hover {
+            background-color: var(--cfte-creamy);
+            color: var(--cfte-black);
+        }
+
+        .meta-text {
+            font-size: 0.9rem;
+            color: var(--cfte-grey);
+            margin-top: 16px;
+            font-style: italic;
+        }
+
+        /* --- OPTIONS AND SELECTIONS --- */
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .option-item {
+            background: var(--cfte-white);
+            border: 1px solid var(--cfte-border);
+            border-radius: 6px;
+            padding: 16px 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: left;
+            font-size: 1.05rem;
+            color: var(--cfte-black);
+        }
+
+        .option-item:hover {
+            border-color: var(--cfte-grey);
+            background-color: rgba(247, 240, 240, 0.3);
+        }
+
+        .option-item.selected {
+            border-color: var(--cfte-red);
+            background-color: rgba(183, 21, 36, 0.04);
+            font-weight: 600;
+        }
+
+        .option-item.disabled {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+
+        /* --- PROGRESS INDICATORS --- */
+        .progress-container {
+            margin-bottom: 30px;
+        }
+
+        .progress-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--cfte-grey);
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .progress-bar-bg {
+            background-color: var(--cfte-creamy);
+            height: 6px;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            background-color: var(--cfte-red);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* --- FEEDBACK BOX --- */
+        .feedback-box {
+            margin-top: 24px;
+            padding: 20px;
+            background-color: var(--cfte-creamy);
+            border-left: 4px solid var(--cfte-red);
+            border-radius: 0 6px 6px 0;
+            display: none;
+        }
+
+        .feedback-box.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        /* --- METRICS / SCORE BARS --- */
+        .metrics-summary {
+            margin: 28px 0;
+            background: var(--cfte-creamy);
+            padding: 24px;
+            border-radius: 6px;
+        }
+
+        .metric-row {
+            margin-bottom: 16px;
+        }
+
+        .metric-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .metric-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--cfte-black);
+            margin-bottom: 6px;
+        }
+
+        .metric-bar-bg {
+            background-color: var(--cfte-white);
+            height: 10px;
+            border-radius: 5px;
+            border: 1px solid var(--cfte-border);
+            overflow: hidden;
+        }
+
+        .metric-bar-fill {
+            background-color: var(--cfte-red);
+            height: 100%;
+            width: 0%;
+            transition: width 0.6s cubic-bezier(0.1, 0.8, 0.2, 1);
+        }
+
+        /* --- STRUCTURAL RESULT PAGES BLOCKS --- */
+        .result-block {
+            border-top: 1px solid var(--cfte-border);
+            padding-top: 24px;
+            margin-top: 24px;
+        }
+
+        .result-list {
+            padding-left: 20px;
+        }
+
+        .result-list li {
+            margin-bottom: 8px;
+            color: var(--cfte-grey);
+        }
+
+        /* --- LEAD CAPTURE FORM --- */
+        .form-container {
+            background-color: var(--cfte-creamy);
+            padding: 24px;
+            border-radius: 6px;
+            margin-top: 32px;
+            border: 1px solid var(--cfte-border);
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--cfte-black);
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            font-size: 1rem;
+            border: 1px solid var(--cfte-border);
+            border-radius: 4px;
+            font-family: var(--font-stack);
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--cfte-red);
+        }
+
+        .form-message {
+            margin-top: 12px;
+            font-size: 0.95rem;
+            color: #155724;
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            padding: 12px;
+            border-radius: 4px;
+            display: none;
+        }
+
+        /* --- RESPONSIVENESS AND ANIMATION --- */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 600px) {
+            .app-container {
+                margin: 16px auto;
+                padding: 0 12px;
+            }
+            .card {
+                padding: 24px 16px;
+            }
+            h1 {
+                font-size: 1.75rem;
+            }
+            h2 {
+                font-size: 1.4rem;
+            }
+            .btn {
+                width: 100%;
+            }
+            .btn-group {
+                flex-direction: column;
+                gap: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <header>
+            <div class="cfte-logo-text">CFTE</div>
+        </header>
+
+        <main id="simulation-wrapper">
+
+            <section id="screen-welcome" class="screen card active">
+                <h1>The AI in Finance Boardroom Challenge</h1>
+                <p class="subtitle">Can you make the right AI decisions inside a financial institution?</p>
+                <p>You have been asked to help lead a GenAI initiative inside a financial institution. Leadership wants speed. Compliance wants control. Risk is concerned about data exposure. Business teams want measurable value. Customers expect accuracy and trust. Your decisions will shape whether the initiative succeeds.</p>
+                
+                <div class="btn-group">
+                    <button class="btn btn-primary" onclick="navigateTo('screen-role')">Start the Challenge</button>
+                </div>
+                <p class="meta-text">3 minutes | 7 decisions | Built for finance professionals</p>
+            </section>
+
+
+            <section id="screen-role" class="screen card">
+                <h2>Which profile best describes you?</h2>
+                <p>Select your background to contextualise your final boardroom performance profile.</p>
+                
+                <div class="options-grid" id="role-options">
+                    <button class="option-item" onclick="selectRole('Risk / Compliance')">Risk / Compliance</button>
+                    <button class="option-item" onclick="selectRole('Product / Innovation')">Product / Innovation</button>
+                    <button class="option-item" onclick="selectRole('Strategy / Transformation')">Strategy / Transformation</button>
+                    <button class="option-item" onclick="selectRole('Operations / Technology')">Operations / Technology</button>
+                    <button class="option-item" onclick="selectRole('Student / Early Career')">Student / Early Career</button>
+                    <button class="option-item" onclick="selectRole('Founder / Fintech')">Founder / Fintech</button>
+                    <button class="option-item" onclick="selectRole('Other')">Other</button>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn btn-primary" id="role-next-btn" onclick="navigateTo('screen-scenario')" disabled style="opacity:0.5; cursor:not-allowed;">Continue</button>
+                </div>
+            </section>
+
+
+            <section id="screen-scenario" class="screen card">
+                <h2>The Boardroom Briefing</h2>
+                <p>Your institution is considering a GenAI-powered assistant to support customer service teams. The goal is to reduce response time, improve consistency, and help employees access the right information faster.</p>
+                <p>However, the board wants visible ROI within 90 days. Compliance is concerned about explainability and customer harm. Risk is worried about sensitive data. Operations wants a practical rollout plan. Your job is to make the right decisions and balance innovation with responsible implementation.</p>
+                
+                <div class="btn-group">
+                    <button class="btn btn-primary" onclick="startChallengeSteps()">Enter the Boardroom</button>
+                </div>
+            </section>
+
+
+            <section id="screen-decision" class="screen card">
+                <div class="progress-container">
+                    <div class="progress-meta">
+                        <span id="decision-index-label">Decision 1 of 7</span>
+                        <span id="decision-category-label">Strategy</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div id="decision-progress-fill" class="progress-bar-fill"></div>
+                    </div>
+                </div>
+
+                <h2 id="question-text">Question Prompt?</h2>
+                
+                <div class="options-grid" id="answers-container">
+                    </div>
+
+                <div id="decision-feedback" class="feedback-box">
+                    <h3>Boardroom Feedback</h3>
+                    <p id="feedback-text">Feedback details go here.</p>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn btn-primary" id="decision-next-btn" onclick="advanceDecision()" style="display: none;">Next Decision</button>
+                </div>
+            </section>
+
+
+            <section id="screen-results" class="screen card">
+                <div class="progress-meta" style="margin-bottom: 4px;">Simulation Complete</div>
+                <h1 id="outcome-title">Your Boardroom Profile</h1>
+                <p id="user-role-badge" style="font-weight: 600; color: var(--cfte-red); margin-bottom: 20px;"></p>
+                
+                <p id="outcome-description">Outcome description narrative text placeholder.</p>
+
+                <div class="metrics-summary">
+                    <h3>Strategic Balance Indicators</h3>
+                    <p style="font-size: 0.9rem; margin-bottom: 16px;">How your decisions balanced key delivery matrices inside the institution:</p>
+                    
+                    <div class="metric-row">
+                        <div class="metric-labels"><span>Business Value</span><span id="score-val-bv">0%</span></div>
+                        <div class="metric-bar-bg"><div id="bar-bv" class="metric-bar-fill"></div></div>
+                    </div>
+                    <div class="metric-row">
+                        <div class="metric-labels"><span>Risk & Governance</span><span id="score-val-rg">0%</span></div>
+                        <div class="metric-bar-bg"><div id="bar-rg" class="metric-bar-fill"></div></div>
+                    </div>
+                    <div class="metric-row">
+                        <div class="metric-labels"><span>Implementation Readiness</span><span id="score-val-ir">0%</span></div>
+                        <div class="metric-bar-bg"><div id="bar-ir" class="metric-bar-fill"></div></div>
+                    </div>
+                    <div class="metric-row">
+                        <div class="metric-labels"><span>Stakeholder & Customer Impact</span><span id="score-val-si">0%</span></div>
+                        <div class="metric-bar-bg"><div id="bar-si" class="metric-bar-fill"></div></div>
+                    </div>
+                </div>
+
+                <div class="result-block">
+                    <h3>Your Demonstrated Strengths</h3>
+                    <ul class="result-list" id="outcome-strengths">
+                        </ul>
+                </div>
+
+                <div class="result-block">
+                    <h3>Development Area</h3>
+                    <p id="outcome-development">Development area statement text.</p>
+                </div>
+
+                <div class="result-block">
+                    <h3>Recommended Capabilities to Build</h3>
+                    <ul class="result-list">
+                        <li>Understanding AI use cases in financial services</li>
+                        <li>Evaluating GenAI opportunities and risks</li>
+                        <li>Connecting AI with business value</li>
+                        <li>Building responsible AI governance</li>
+                        <li>Understanding enterprise implementation</li>
+                        <li>Aligning stakeholders across business, risk, compliance, technology, and operations</li>
+                    </ul>
+                </div>
+
+                <div class="result-block" style="background-color: rgba(247,240,240,0.5); padding: 24px; border-radius: 6px; border-left: 4px solid var(--cfte-red);">
+                    <h3>The Strategic Next Step</h3>
+                    <p id="outcome-course-connection" style="margin-bottom: 16px;">Course connection messaging.</p>
+                    <p><strong>CFTE's AI in Finance Specialisation</strong> is engineered specifically to bridge these execution gaps, empowering finance executives to confidently lead complex deployment roadmaps without introducing systemic vulnerabilities.</p>
+                </div>
+
+                <div class="btn-group" style="margin-top: 32px;">
+                    <a href="https://courses.cfte.education/ai-in-finance-specialisation/" target="_blank" class="btn btn-primary">Explore the AI in Finance Specialisation</a>
+                    <a href="https://courses.cfte.education/ai-in-finance-specialisation/" target="_blank" class="btn btn-secondary">Download the brochure</a>
+                    <button class="btn btn-tertiary" onclick="resetSimulation()">Retake the Challenge</button>
+                </div>
+
+                <div class="form-container">
+                    <h3>Receive Your Strategy Report</h3>
+                    <p style="font-size: 0.95rem;">Want to receive your result and course pathway by email?</p>
+                    
+                    <form id="lead-capture-form" onsubmit="handleFormSubmit(event)">
+                        <div class="form-group">
+                            <label for="lead-name">Name</label>
+                            <input type="text" id="lead-name" required placeholder="Alex Mercer">
+                        </div>
+                        <div class="form-group">
+                            <label for="lead-email">Email</label>
+                            <input type="email" id="lead-email" required placeholder="alex.mercer@institution.com">
+                        </div>
+                        <div class="form-group">
+                            <label for="lead-role">Current Role</label>
+                            <input type="text" id="lead-role" required placeholder="Director of Risk / Strategy Manager">
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px;">Send my result</button>
+                    </form>
+                    <div id="form-success-msg" class="form-message">
+                        Thank you. In the full version, this form can be connected to CFTE's CRM or email platform.
+                    </div>
+                </div>
+
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        // App State Properties
+        let selectedRoleString = "";
+        let currentQuestionIndex = 0;
+        
+        // Quantifiable Category Vector Mapping
+        let scores = {
+            businessValue: 0,
+            riskGovernance: 0,
+            implementationReadiness: 0,
+            stakeholderImpact: 0
+        };
+
+        // Complete 7 Structured Boardroom Decisions Structure
+        const questionBank = [
+            {
+                category: "FIRST MOVE",
+                question: "Leadership wants the GenAI assistant launched quickly. What do you do first?",
+                options: [
+                    {
+                        text: "Launch a pilot immediately to prove business value.",
+                        impact: { businessValue: 2, implementationReadiness: 1 },
+                        feedback: "This shows commercial focus, but moving too quickly may create governance and stakeholder risks."
+                    },
+                    {
+                        text: "Bring business, risk, compliance, data, and operations teams into an alignment session.",
+                        impact: { riskGovernance: 2, implementationReadiness: 2, stakeholderImpact: 2 },
+                        feedback: "Strong choice. In financial services, AI adoption depends on early alignment across business, risk, compliance, and implementation teams."
+                    },
+                    {
+                        text: "Ask the technology team to select the best GenAI tool.",
+                        impact: { implementationReadiness: 1 },
+                        feedback: "Technology matters, but tool selection before defining use case, risk, and governance can lead to poor implementation."
+                    },
+                    {
+                        text: "Start by training staff on prompt engineering.",
+                        impact: { stakeholderImpact: 1, implementationReadiness: 1 },
+                        feedback: "Upskilling is useful, but training alone does not solve the wider business, governance, and implementation challenge."
+                    }
+                ]
+            },
+            {
+                category: "CHOOSING THE USE CASE",
+                question: "Which use case should you prioritise for the first pilot?",
+                options: [
+                    {
+                        text: "A customer-facing chatbot that answers complex financial advice questions.",
+                        impact: { businessValue: 2, stakeholderImpact: 1 },
+                        feedback: "This could create high visibility, but it may also carry significant customer harm, regulatory, and explainability risks."
+                    },
+                    {
+                        text: "An internal assistant that helps customer service employees find approved policy and product information faster.",
+                        impact: { businessValue: 2, riskGovernance: 2, implementationReadiness: 2, stakeholderImpact: 1 },
+                        feedback: "Excellent pilot choice. Internal employee support can deliver value while reducing direct customer-facing risk."
+                    },
+                    {
+                        text: "A fully automated system that replaces customer service agents.",
+                        impact: { businessValue: 2 },
+                        feedback: "This may sound efficient, but full automation without controls, human oversight, and customer safeguards is risky in financial services."
+                    },
+                    {
+                        text: "A broad GenAI rollout across all departments at once.",
+                        impact: { businessValue: 1 },
+                        feedback: "A broad rollout can create momentum, but without focus it becomes difficult to measure value, control risk, and manage adoption."
+                    }
+                ]
+            },
+            {
+                category: "DATA AND PRIVACY",
+                question: "The project team wants to connect the GenAI assistant to internal customer records. What is your response?",
+                options: [
+                    {
+                        text: "Approve it, because better data will make the assistant more useful.",
+                        impact: { businessValue: 2 },
+                        feedback: "Better data can improve usefulness, but sensitive financial data requires strong controls, access rules, and privacy safeguards."
+                    },
+                    {
+                        text: "Block all customer data use completely.",
+                        impact: { riskGovernance: 2 },
+                        feedback: "This reduces risk, but a blanket block may limit value. The better approach is controlled, proportionate, and governed data access."
+                    },
+                    {
+                        text: "Start with approved, non-sensitive knowledge sources and assess whether additional data is needed later.",
+                        impact: { riskGovernance: 2, implementationReadiness: 2 },
+                        feedback: "Strong decision. Starting with lower-risk data sources helps prove value while building confidence and governance maturity."
+                    },
+                    {
+                        text: "Let each department decide what data to connect.",
+                        impact: { stakeholderImpact: 1 },
+                        feedback: "This may seem flexible, but inconsistent data decisions can create serious governance and security gaps."
+                    }
+                ]
+            },
+            {
+                category: "GOVERNANCE",
+                question: "Compliance asks how the GenAI assistant will be governed. What do you propose?",
+                options: [
+                    {
+                        text: "Create clear usage boundaries, testing procedures, escalation rules, human review, and monitoring.",
+                        impact: { riskGovernance: 3, implementationReadiness: 2, stakeholderImpact: 1 },
+                        feedback: "Excellent. AI governance should be practical, operational, and connected to real workflows."
+                    },
+                    {
+                        text: "Tell compliance the tool is only experimental, so formal governance is not needed yet.",
+                        impact: { businessValue: 1 },
+                        feedback: "This may speed things up, but experiments in financial services still need clear boundaries and risk controls."
+                    },
+                    {
+                        text: "Wait until after the pilot to design governance.",
+                        impact: { implementationReadiness: 1 },
+                        feedback: "Governance added too late can create delays, rework, and loss of stakeholder trust."
+                    },
+                    {
+                        text: "Create a long policy document before any experimentation starts.",
+                        impact: { riskGovernance: 2 },
+                        feedback: "Governance is important, but overly heavy documentation without practical testing can slow learning and reduce adoption."
+                    }
+                ]
+            },
+            {
+                category: "MEASURING SUCCESS",
+                question: "The board asks how success will be measured after 90 days. Which metrics do you choose?",
+                options: [
+                    {
+                        text: "Number of AI interactions only.",
+                        impact: { businessValue: 1 },
+                        feedback: "Usage is helpful, but it does not prove quality, safety, or business impact."
+                    },
+                    {
+                        text: "Cost reduction only.",
+                        impact: { businessValue: 2 },
+                        feedback: "Cost reduction matters, but a narrow focus can overlook customer quality, employee experience, and risk outcomes."
+                    },
+                    {
+                        text: "Response time, employee adoption, quality checks, escalation rates, customer impact, and risk incidents.",
+                        impact: { businessValue: 2, riskGovernance: 2, implementationReadiness: 2, stakeholderImpact: 2 },
+                        feedback: "Strong choice. AI success in finance should combine value, adoption, quality, customer impact, and risk indicators."
+                    },
+                    {
+                        text: "Leadership satisfaction with the pilot.",
+                        impact: { stakeholderImpact: 1 },
+                        feedback: "Leadership buy-in matters, but subjective satisfaction alone is not enough to evaluate AI performance."
+                    }
+                ]
+            },
+            {
+                category: "PROBLEM DURING PILOT",
+                question: "Halfway through the pilot, the assistant produces inconsistent answers in some cases. Leadership still wants to launch on time. What do you do?",
+                options: [
+                    {
+                        text: "Continue the launch and fix the issue later.",
+                        impact: { businessValue: 1 },
+                        feedback: "This protects speed, but weakens trust and may expose customers or employees to poor outputs."
+                    },
+                    {
+                        text: "Cancel the project completely.",
+                        impact: { riskGovernance: 1 },
+                        feedback: "This avoids immediate risk, but it may be too reactive. AI projects need testing, iteration, and controlled improvement."
+                    },
+                    {
+                        text: "Pause external expansion, introduce human review, improve testing, and define escalation rules.",
+                        impact: { riskGovernance: 3, implementationReadiness: 2, stakeholderImpact: 2 },
+                        feedback: "Excellent. This balances progress with responsible implementation and stronger controls."
+                    },
+                    {
+                        text: "Ask employees to ignore incorrect responses.",
+                        impact: { stakeholderImpact: 1 },
+                        feedback: "This places too much burden on employees and does not address the root issue."
+                    }
+                ]
+            },
+            {
+                category: "SCALING THE INITIATIVE",
+                question: "The pilot shows promise. What is the best next step before scaling?",
+                options: [
+                    {
+                        text: "Roll it out across the organisation immediately.",
+                        impact: { businessValue: 2 },
+                        feedback: "Scaling quickly may create momentum, but enterprise AI requires readiness across data, governance, workflows, and teams."
+                    },
+                    {
+                        text: "Document lessons, refine governance, assess infrastructure, train users, and select the next high-value use case.",
+                        impact: { businessValue: 2, riskGovernance: 2, implementationReadiness: 3, stakeholderImpact: 2 },
+                        feedback: "Excellent. Scaling AI in finance requires both strategic ambition and operational discipline."
+                    },
+                    {
+                        text: "Keep it as a small experiment and avoid further investment.",
+                        impact: { riskGovernance: 1 },
+                        feedback: "This may feel safe, but under-scaling successful AI pilots can limit organisational learning and value."
+                    },
+                    {
+                        text: "Let each team create its own GenAI process independently.",
+                        impact: { businessValue: 1, stakeholderImpact: 1 },
+                        feedback: "This may encourage innovation, but without shared governance and standards it can create fragmentation and risk."
+                    }
+                ]
+            }
+        ];
+
+        // Screen Navigation Engine
+        function navigateTo(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        // Role Management Logic
+        function selectRole(roleName) {
+            selectedRoleString = roleName;
+            
+            // Manage Selected Style States
+            const options = document.querySelectorAll('#role-options .option-item');
+            options.forEach(opt => {
+                if(opt.textContent === roleName) {
+                    opt.classList.add('selected');
+                } else {
+                    opt.classList.remove('selected');
+                }
+            });
+
+            // Unlock Navigation
+            const nextBtn = document.getElementById('role-next-btn');
+            nextBtn.removeAttribute('disabled');
+            nextBtn.style.opacity = "1";
+            nextBtn.style.cursor = "pointer";
+        }
+
+        // Init Decision State Machine
+        function startChallengeSteps() {
+            currentQuestionIndex = 0;
+            // Clear baseline values
+            scores.businessValue = 0;
+            scores.riskGovernance = 0;
+            scores.implementationReadiness = 0;
+            scores.stakeholderImpact = 0;
+            
+            renderQuestion();
+            navigateTo('screen-decision');
+        }
+
+        // Render Dynamic Quiz Frame
+        function renderQuestion() {
+            const currentData = questionBank[currentQuestionIndex];
+            
+            // Meta updates
+            document.getElementById('decision-index-label').textContent = `Decision ${currentQuestionIndex + 1} of ${questionBank.length}`;
+            document.getElementById('decision-category-label').textContent = currentData.category;
+            
+            // Percentage tracking calculation
+            const percentage = ((currentQuestionIndex) / questionBank.length) * 100;
+            document.getElementById('decision-progress-fill').style.width = `${percentage}%`;
+
+            // Core question injections
+            document.getElementById('question-text').textContent = currentData.question;
+            
+            // Hide post-action elements
+            document.getElementById('decision-feedback').classList.remove('active');
+            document.getElementById('decision-next-btn').style.display = 'none';
+
+            // Generate answer selectors
+            const container = document.getElementById('answers-container');
+            container.innerHTML = '';
+
+            currentData.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-item';
+                btn.textContent = opt.text;
+                btn.onclick = () => evaluateChoice(index, btn);
+                container.appendChild(btn);
+            });
+        }
+
+        // Selection Action Evaluation Logic
+        function evaluateChoice(selectedIndex, selectedBtnElement) {
+            const currentData = questionBank[currentQuestionIndex];
+            const targetOption = currentData.options[selectedIndex];
+
+            // Apply metric increases safely mapping vectors
+            if(targetOption.impact) {
+                for (const [key, val] of Object.entries(targetOption.impact)) {
+                    if(scores.hasOwnProperty(key)) {
+                        scores[key] += val;
+                    }
+                }
+            }
+
+            // Lock structural elements out from double tapping choices
+            const container = document.getElementById('answers-container');
+            const items = container.querySelectorAll('.option-item');
+            items.forEach(btn => {
+                btn.classList.add('disabled');
+                if(btn === selectedBtnElement) {
+                    btn.classList.add('selected');
+                }
+            });
+
+            // Display Feedback Box content safely
+            document.getElementById('feedback-text').textContent = targetOption.feedback;
+            document.getElementById('decision-feedback').classList.add('active');
+            
+            // Progress configuration trigger
+            document.getElementById('decision-next-btn').style.display = 'inline-flex';
+        }
+
+        // Stepper Navigation Management
+        function advanceDecision() {
+            currentQuestionIndex++;
+            if(currentQuestionIndex < questionBank.length) {
+                renderQuestion();
+            } else {
+                // Complete overall calculation & process profile
+                document.getElementById('decision-progress-fill').style.width = `100%`;
+                compileProfileEvaluation();
+            }
+        }
+
+        // Profile Construction Mechanism Matrix
+        function compileProfileEvaluation() {
+            // Aggregate values
+            const totalScore = scores.businessValue + scores.riskGovernance + scores.implementationReadiness + scores.stakeholderImpact;
+            
+            // Identify core outliers
+            let categories = [
+                { name: 'Business Value', score: scores.businessValue, key: 'businessValue' },
+                { name: 'Risk & Governance', score: scores.riskGovernance, key: 'riskGovernance' },
+                { name: 'Implementation Readiness', score: scores.implementationReadiness, key: 'implementationReadiness' },
+                { name: 'Stakeholder & Customer Impact', score: scores.stakeholderImpact, key: 'stakeholderImpact' }
+            ];
+
+            // Sort arrays securely to detect highest/lowest markers
+            categories.sort((a, b) => b.score - a.score);
+            
+            let highest = categories[0];
+            categories.sort((a, b) => a.score - b.score);
+            let lowest = categories[0];
+
+            let activeOutcome;
+
+            // EVALUATION LOGIC FOR 5 PROFILE TYPES
+            if (totalScore >= 12 && scores.businessValue >= 3 && scores.riskGovernance >= 3 && scores.implementationReadiness >= 3) {
+                // Type 1: Balanced High-Performer Profile
+                activeOutcome = {
+                    title: "You are an AI Transformation Leader",
+                    description: "You balanced business value, governance, implementation, and stakeholder impact well. Your decisions show that you understand AI in finance is not only a technology challenge, but also a strategic, operational, and responsible innovation challenge.",
+                    strengths: [
+                        "You considered both value and risk.",
+                        "You prioritised stakeholder alignment.",
+                        "You understood the need for governance and practical implementation.",
+                        "You selected a realistic path to scale."
+                    ],
+                    development: "To continue developing, deepen your understanding of AI use cases, GenAI risks, enterprise implementation, and responsible AI in financial services.",
+                    connection: "CFTE’s AI in Finance Specialisation helps learners build this broader understanding of AI applications, technologies, risks, and opportunities across financial services."
+                };
+            } else if (highest.key === 'businessValue' && scores.riskGovernance < 4) {
+                // Type 2: Strong Value Focus
+                activeOutcome = {
+                    title: "You are a Business-First Innovator",
+                    description: "You are strong at spotting commercial value and moving towards action. However, some of your decisions may have underweighted governance, compliance, explainability, and customer protection.",
+                    strengths: [
+                        "You are commercially minded.",
+                        "You focus on ROI and momentum.",
+                        "You are comfortable exploring high-value AI opportunities."
+                    ],
+                    development: "In financial services, innovation must be balanced with responsible governance, risk management, and stakeholder trust.",
+                    connection: "The AI in Finance Specialisation can help you connect AI opportunities with the risk, governance, and implementation realities of financial services."
+                };
+            } else if (highest.key === 'riskGovernance') {
+                // Type 3: Strong Compliance Focus
+                activeOutcome = {
+                    title: "You are a Risk-Aware AI Leader",
+                    description: "You are careful, responsible, and aware of the risks involved in AI adoption. This is essential in financial services. However, some decisions may have slowed innovation or made it harder to prove business value.",
+                    strengths: [
+                        "You think carefully about governance and compliance.",
+                        "You understand the importance of customer protection.",
+                        "You are alert to data and explainability risks."
+                    ],
+                    development: "To become more effective, strengthen your ability to connect governance with business value, use case design, and practical implementation.",
+                    connection: "CFTE’s AI in Finance Specialisation helps learners understand both responsible AI and real-world AI opportunities across financial services."
+                };
+            } else if (highest.key === 'implementationReadiness') {
+                // Type 4: Strong Execution Focus
+                activeOutcome = {
+                    title: "You are an Implementation Builder",
+                    description: "You are practical and delivery-focused. You think about workflows, pilots, rollout, and operational feasibility. However, AI implementation in finance also requires strong stakeholder alignment and governance.",
+                    strengths: [
+                        "You are focused on execution.",
+                        "You understand the need for pilots and operational readiness.",
+                        "You think practically about how AI can be deployed."
+                    ],
+                    development: "Your next step is to strengthen the strategic, governance, and stakeholder dimensions of AI adoption.",
+                    connection: "The AI in Finance Specialisation supports learners in understanding how AI is implemented across financial institutions, from strategy and use cases to risk and adoption."
+                };
+            } else {
+                // Type 5: Lower Scoring/Broad Exploration Track
+                activeOutcome = {
+                    title: "You are an AI Finance Explorer",
+                    description: "You are at the beginning of your AI in finance journey. The challenge shows that leading AI adoption requires a mix of business understanding, technology awareness, governance, implementation, and stakeholder management.",
+                    strengths: [
+                        "You are exploring an important and fast-moving area.",
+                        "You are beginning to see how AI decisions affect financial institutions.",
+                        "You have identified areas where structured learning could help."
+                    ],
+                    development: "Building stronger foundations in AI, GenAI, financial services use cases, and responsible implementation will help you make more confident decisions.",
+                    connection: "CFTE’s AI in Finance Specialisation is designed to help finance professionals build structured AI fluency and understand how AI is transforming financial services."
+                };
+            }
+
+            // Populate Document Node Targets
+            document.getElementById('outcome-title').textContent = activeOutcome.title;
+            document.getElementById('user-role-badge').textContent = `Perspective Profile Context: ${selectedRoleString}`;
+            document.getElementById('outcome-description').textContent = activeOutcome.description;
+            document.getElementById('outcome-development').textContent = activeOutcome.development;
+            document.getElementById('outcome-course-connection').textContent = activeOutcome.connection;
+
+            // Render Strengths List Nodes
+            const strengthsUl = document.getElementById('outcome-strengths');
+            strengthsUl.innerHTML = '';
+            activeOutcome.strengths.forEach(str => {
+                const li = document.createElement('li');
+                li.textContent = str;
+                strengthsUl.appendChild(li);
+            });
+
+            // Map and Render Scoring Progress Bars Configuration
+            // Maximum potential logic setup: BV:13, RG:14, IR:14, SI:10. Converting directly to calculated widths.
+            const maxBV = 13; const maxRG = 14; const maxIR = 14; const maxSI = 10;
+            
+            const pctBV = Math.min(Math.round((scores.businessValue / maxBV) * 100), 100);
+            const pctRG = Math.min(Math.round((scores.riskGovernance / maxRG) * 100), 100);
+            const pctIR = Math.min(Math.round((scores.implementationReadiness / maxIR) * 100), 100);
+            const pctSI = Math.min(Math.round((scores.stakeholderImpact / maxSI) * 100), 100);
+
+            document.getElementById('score-val-bv').textContent = `${pctBV}%`;
+            document.getElementById('bar-bv').style.width = `${pctBV}%`;
+
+            document.getElementById('score-val-rg').textContent = `${pctRG}%`;
+            document.getElementById('bar-rg').style.width = `${pctRG}%`;
+
+            document.getElementById('score-val-ir').textContent = `${pctIR}%`;
+            document.getElementById('bar-ir').style.width = `${pctIR}%`;
+
+            document.getElementById('score-val-si').textContent = `${pctSI}%`;
+            document.getElementById('bar-si').style.width = `${pctSI}%`;
+
+            // Transition to Final Screen
+            navigateTo('screen-results');
+        }
+
+        // Form Validation Handling Simulation
+        function handleFormSubmit(e) {
+            e.preventDefault();
+            document.getElementById('lead-capture-form').style.display = 'none';
+            document.getElementById('form-success-msg').style.display = 'block';
+        }
+
+        // Hard Reset Mechanics
+        function resetSimulation() {
+            selectedRoleString = "";
+            currentQuestionIndex = 0;
+            
+            // Clean selection styles
+            document.querySelectorAll('#role-options .option-item').forEach(opt => opt.classList.remove('selected'));
+            const nextBtn = document.getElementById('role-next-btn');
+            nextBtn.setAttribute('disabled', 'true');
+            nextBtn.style.opacity = "0.5";
+            nextBtn.style.cursor = "not-allowed";
+
+            // Clean Form States
+            document.getElementById('lead-capture-form').reset();
+            document.getElementById('lead-capture-form').style.display = 'block';
+            document.getElementById('form-success-msg').style.display = 'none';
+
+            navigateTo('screen-welcome');
+        }
+    </script>
+</body>
+</html>
